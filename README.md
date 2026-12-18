@@ -11,6 +11,7 @@ by each node's `parentId`.
 - Spring Boot 3.5.6 (`spring-boot-starter-web`)
 - Maven (wrapper included, no local Maven install required)
 - JUnit 5, Mockito, AssertJ, Spring Boot Test (`TestRestTemplate`)
+- springdoc-openapi (Swagger UI) for interactive API docs
 
 No database is used — the dataset is loaded once at startup into in-memory
 maps (see [DESIGN.md](DESIGN.md)).
@@ -25,13 +26,23 @@ The app starts on `http://localhost:8080`. The dataset is loaded from
 `src/main/resources/transactions-graph-nodes.json` (20 nodes, 100
 transactions) on startup — no extra setup needed.
 
+## API docs (Swagger / OpenAPI)
+
+With the app running:
+
+- Swagger UI: http://localhost:8080/swagger-ui/index.html
+- Raw OpenAPI 3 spec (JSON): http://localhost:8080/v3/api-docs
+
+Swagger UI lets you browse all three endpoints, see their parameters/response
+schemas, and fire requests straight from the browser — no Postman/curl needed.
+
 ## Running the tests
 
 ```bash
 ./mvnw test
 ```
 
-21 tests: unit tests for the hierarchy/aggregation logic (`GraphServiceTest`,
+22 tests: unit tests for the hierarchy/aggregation logic (`GraphServiceTest`,
 mocked repository, covers orphans/cycles/validation) and end-to-end HTTP
 tests against the real dataset (`GraphControllerIntegrationTest`).
 
