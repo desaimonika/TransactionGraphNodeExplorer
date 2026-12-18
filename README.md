@@ -36,6 +36,24 @@ With the app running:
 Swagger UI lets you browse all three endpoints, see their parameters/response
 schemas, and fire requests straight from the browser — no Postman/curl needed.
 
+## Deployment (Render)
+
+A `Dockerfile` is included (multi-stage Maven build → JRE runtime image). To
+deploy on [Render](https://render.com):
+
+1. Push this repo to GitHub.
+2. Render dashboard → **New** → **Web Service** → connect the repo.
+3. Environment: **Docker** (Render auto-detects the `Dockerfile`, no build/
+   start command needed).
+4. Leave `PORT` unset — Render injects it automatically and the entrypoint
+   (`--server.port=${PORT:8080}`) binds to it.
+5. Deploy. Once live, the Swagger UI is public at:
+   `https://<your-service-name>.onrender.com/swagger-ui/index.html`
+   (raw spec at `/v3/api-docs`).
+
+Free-tier services spin down after ~15 min idle — the first request after a
+quiet period can take 20-30s to wake back up.
+
 ## Running the tests
 
 ```bash
