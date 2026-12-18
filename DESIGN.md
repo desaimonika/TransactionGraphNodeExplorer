@@ -15,6 +15,16 @@ assignment (level, parentChain, children, cycle detection, aggregates,
 filtering). `GraphRepository` is intentionally "dumb" — it does no hierarchy
 validation, so a bad dataset can never prevent the app from starting.
 
+```mermaid
+flowchart TD
+    Client([Client]) --> Controller[web.GraphController<br/>HTTP only, no business logic]
+    Controller --> Service[service.GraphService<br/>hierarchy / aggregation / cycle logic]
+    Service --> Repository[repository.GraphRepository<br/>nodeById / childrenByParentId]
+    Repository --> Model[model.GraphNode, NodeTransaction]
+    Service -.throws.-> Exception[exception.*<br/>+ @RestControllerAdvice]
+    Exception -.maps to HTTP.-> Controller
+```
+
 ## Loading the data
 
 On startup, `GraphRepository.loadData()` (`@PostConstruct`) reads
@@ -58,6 +68,28 @@ This single definition naturally covers every case in the spec:
 - **Cycle**: the `visited` set is shared across the whole walk for one
   request, so a node reappearing on its own ancestor path is caught
   immediately instead of looping forever.
+
+```mermaid
+flowchart TD
+    Start["current = requested node<br/>visited = {node.id}"] --> Check{current.parentId<br/>== null?}
+    Check -- yes --> Root["level = chain.size()<br/>isRoot = true"]
+    Check -- no --> Lookup{"parent =<br/>nodeById.get(parentId)"}
+    Lookup -- "not found" --> Orphan["break: orphan<br/>level = 0, parentChain = []"]
+    Lookup -- found --> Seen{parent.id in<br/>visited?}
+    Seen -- yes --> Cycle["throw CycleDetectedException"]
+    Seen -- no --> Advance["chain.add(parent.id)<br/>visited.add(parent.id)<br/>current = parent"]
+    Advance --> Check
+```
+
+Example graph (`N19 -> N99` is the orphan shipped in the sample dataset):
+
+```mermaid
+graph TD
+    N1["N1 (root)"] --> N2
+    N2 --> N3
+    N3 --> N4
+    N19["N19"] -.parentId.-> N99["N99 (missing)"]
+```
 
 Successful results are memoized in a `ConcurrentHashMap<String, HierarchyInfo>`
 keyed by node id — the dataset is static after startup, so a computed level
