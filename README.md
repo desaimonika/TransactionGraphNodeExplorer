@@ -16,6 +16,11 @@ by each node's `parentId`.
 No database is used — the dataset is loaded once at startup into in-memory
 maps (see [DESIGN.md](DESIGN.md)).
 
+## Live demo
+
+Deployed on Render (free tier — first request after idle may take ~20-30s to
+wake up): https://transactiongraphnodeexplorer.onrender.com/swagger-ui/index.html
+
 ## Running
 
 ```bash
@@ -49,7 +54,8 @@ deploy on [Render](https://render.com):
    (`--server.port=${PORT:8080}`) binds to it.
 5. Deploy. Once live, the Swagger UI is public at:
    `https://<your-service-name>.onrender.com/swagger-ui/index.html`
-   (raw spec at `/v3/api-docs`).
+   (raw spec at `/v3/api-docs`). Live instance:
+   https://transactiongraphnodeexplorer.onrender.com/swagger-ui/index.html
 
 Free-tier services spin down after ~15 min idle — the first request after a
 quiet period can take 20-30s to wake back up.
